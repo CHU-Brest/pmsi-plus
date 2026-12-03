@@ -56,7 +56,7 @@ JEUX: tuple[Jeu, ...] = (
     Jeu("germes", "germes.xlsx"),
     Jeu("codes_op", "codes_op.xlsx", feuille="classement par codes O"),
     Jeu("complications", "liste_code_complications.xlsx", feuille="Code complications actes", sortie="complications"),
-    Jeu("complications", "liste_code_complications.xlsx", feuille="codes T", sortie="codes_t"),
+    Jeu("complications", "liste_code_complications.xlsx", feuille="Codes T", sortie="codes_t"),
     Jeu("complications", "liste_code_complications.xlsx", feuille="Code Y de circonstances", sortie="codes_y"),
     Jeu("actes", "actes.xlsx"),
     Jeu("contextes", "contextes.xlsx"),
@@ -119,7 +119,7 @@ COLONNES_TEXTE_VIDE_SI_NULLE = {"_caracteristiques"}
 # Complications des actes : le classeur est celui du service, publié tel
 # qu'il est travaillé. L'intitulé de la colonne A y porte une note (que le
 # site affiche à part), la colonne H n'a pas d'intitulé et la feuille
-# « codes T » n'a pas de ligne d'en-tête : le script les nomme.
+# « Codes T » n'a pas de ligne d'en-tête : le script les nomme.
 #
 # COLONNES_XLSX : intitulés lus → noms publiés, par (classeur, feuille). Un
 # intitulé ajouté, ôté ou déplacé arrête la conversion, plutôt que de publier
@@ -150,7 +150,7 @@ COLONNES_XLSX = {
 }
 # Feuilles sans ligne d'en-tête : noms de leurs colonnes, données dès la
 # première ligne.
-SANS_ENTETE = {("liste_code_complications.xlsx", "codes T"): ("Code T", "Libellé", "Précision")}
+SANS_ENTETE = {("liste_code_complications.xlsx", "Codes T"): ("Code T", "Libellé", "Précision")}
 # Colonne de codes saisie à la main, dont les espaces superflus sont retirés.
 COLONNES_CODES = {("liste_code_complications.xlsx", "Code complications actes"): "Code CIM10"}
 

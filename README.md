@@ -60,7 +60,7 @@ data/                        sources de vérité : xlsx tels que fournis par le 
   complications/liste_code_complications.xlsx   complications des actes, codes T et codes Y de circonstances : trois feuilles, chacune lue
                               dans son propre JSON ; la colonne CMA du classeur est remplacée sur le site par le niveau de la liste de l'ATIH.
                               Classeur du service tel qu'il est travaillé, jamais retouché : build_data.py nomme ses colonnes
-                              (intitulé A raccourci, colonne H « Remarques », en-tête de la feuille « codes T ») et retire les
+                              (intitulé A raccourci, colonne H « Remarques », en-tête de la feuille « Codes T ») et retire les
                               espaces superflus des codes ; un intitulé changé arrête la conversion
   actes/actes.xlsx
   contextes/contextes.xlsx
