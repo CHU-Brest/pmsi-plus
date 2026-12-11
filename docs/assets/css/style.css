@@ -1224,6 +1224,34 @@ kbd {
   color: var(--text-muted);
 }
 
+/* Accueil : dernières mises à jour, une ligne par entrée. */
+.nouveautes {
+  list-style: none;
+  margin: var(--sp-2) 0 var(--sp-4);
+  padding: 0;
+  max-width: var(--largeur-lecture);
+}
+
+.nouveautes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: var(--bw-hair) solid var(--border-default);
+  font: var(--text-body-sm);
+  color: var(--text-secondary);
+}
+
+.nouveautes time {
+  font: var(--text-data);
+  font-feature-settings: var(--num-tabular);
+  color: var(--text-muted);
+}
+
+.nouveautes a {
+  font-weight: var(--fw-semibold);
+}
+
 .pied-page {
   margin-top: var(--sp-9);
   padding-top: var(--sp-4);
