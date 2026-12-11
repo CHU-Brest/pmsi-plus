@@ -1,7 +1,7 @@
-"""Date d'un référentiel, partagée par build_data.py et build_arbre.py.
+"""Date d'un référentiel, partagée par les scripts build_*.py.
 
-Bibliothèque standard seulement : chacun des deux scripts garde sa seule
-dépendance propre (openpyxl pour l'un, pymupdf pour l'autre).
+Bibliothèque standard seulement : chaque script garde ses seules
+dépendances propres (openpyxl, pymupdf).
 """
 
 from __future__ import annotations
