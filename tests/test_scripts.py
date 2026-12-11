@@ -112,6 +112,23 @@ class CouvertureRacines(unittest.TestCase):
         build_data.verifier_couverture_racines([ligne_tarif()], {"01C03"} | build_data.RACINES_SANS_TARIF)
 
 
+class VerifierActes(unittest.TestCase):
+    def test_sous_paragraphe_valide(self):
+        build_data.verifier_actes([{"Code acte": "KCQM001", "Sous-Paragraphe": "10.01.01.00"}])
+
+    def test_point_decale(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, r"KCQM001 '1.001.01.00'"):
+            build_data.verifier_actes([{"Code acte": "KCQM001", "Sous-Paragraphe": "1.001.01.00"}])
+
+    def test_niveaux_vides(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, r"1 sous-paragraphe"):
+            build_data.verifier_actes([{"Code acte": "JQCB001", "Sous-Paragraphe": "09.04..."}])
+
+    def test_sous_paragraphe_absent(self):
+        with self.assertRaises(build_data.ErreurDonnees):
+            build_data.verifier_actes([{"Code acte": "KCQM001", "Sous-Paragraphe": None}])
+
+
 class RegleCombinee(unittest.TestCase):
     def test_tranches_continues(self):
         self.assertEqual(
