@@ -62,7 +62,7 @@ data/                        sources de vérité : xlsx tels que fournis par le 
                               Classeur du service tel qu'il est travaillé, jamais retouché : build_data.py nomme ses colonnes
                               (intitulé A raccourci, colonne H « Remarques », en-tête de la feuille « Codes T ») et retire les
                               espaces superflus des codes ; un intitulé changé arrête la conversion
-  actes/actes.xlsx
+  actes/actes.xlsx            actes CCAM ; un sous-paragraphe hors de la forme 00.00.00.00 arrête la conversion
   contextes/contextes.xlsx
   acronymes/acronymes.xlsx
   groupage/diagnostics.xlsx

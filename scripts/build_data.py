@@ -344,8 +344,28 @@ def verifier_couverture_racines(lignes: list[dict], racines: set[str]) -> None:
         raise ErreurDonnees(f"tarifs.xlsx : {len(sans_tarif)} racine(s) de racines.xlsx sans aucun GHS {sans_tarif[:10]}")
 
 
-# Contrôles propres à un jeu, après lecture et avant écriture du JSON.
-VERIFICATIONS = {"tarifs.xlsx": verifier_tarifs}
+RE_SOUS_PARAGRAPHE = re.compile(r"\d{2}\.\d{2}\.\d{2}\.\d{2}")
+
+
+def verifier_actes(lignes: list[dict]) -> None:
+    """Chaque sous-paragraphe a la forme « 10.01.01.00 » de la CCAM. Un
+    export qui décale un point (« 1.001.01.00 ») ou laisse des niveaux vides
+    (« 09.04... ») arrête la conversion."""
+    fautifs = [
+        f"{ligne['Code acte']} {ligne['Sous-Paragraphe']!r}"
+        for ligne in lignes
+        if not (isinstance(ligne["Sous-Paragraphe"], str) and RE_SOUS_PARAGRAPHE.fullmatch(ligne["Sous-Paragraphe"]))
+    ]
+    if fautifs:
+        raise ErreurDonnees(f"actes.xlsx : {len(fautifs)} sous-paragraphe(s) hors de la forme 00.00.00.00 {fautifs[:10]}")
+
+
+# Contrôles propres à un jeu, après lecture et avant écriture du JSON, par
+# (thème, fichier) : data/actes/ et data/groupage/ ont chacun un actes.xlsx.
+VERIFICATIONS = {
+    ("groupage", "tarifs.xlsx"): verifier_tarifs,
+    ("actes", "actes.xlsx"): verifier_actes,
+}
 
 # Campagne de l'arrêté tarifaire, que le classeur de l'ATIH ne nomme nulle
 # part (ni titre, ni propriétés, ni feuille) : elle est déclarée ici, avec
@@ -370,8 +390,8 @@ def campagne(source: Path) -> int:
 def convertir(jeu: Jeu) -> None:
     source = DOSSIER_DONNEES / jeu.theme / jeu.fichier
     lignes = lire_csv(source) if source.suffix == ".csv" else lire(source, jeu.feuille)
-    if jeu.fichier in VERIFICATIONS:
-        VERIFICATIONS[jeu.fichier](lignes)
+    if (jeu.theme, jeu.fichier) in VERIFICATIONS:
+        VERIFICATIONS[jeu.theme, jeu.fichier](lignes)
     if jeu.fichier == "tarifs.xlsx":  # contrôle croisé avec un autre jeu
         racines = {l["ListeRacineGHM"] for l in lire(DOSSIER_DONNEES / "groupage" / "racines.xlsx")}
         verifier_couverture_racines(lignes, racines)
