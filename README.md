@@ -114,6 +114,7 @@ docs/                         racine servie par GitHub Pages
       themes/smr/<module>.js   les thèmes propres au SMR, dans le sous-dossier de leur champ
       themes/smr/fiche_actes.js   fiches des actes CSARR, CCAM et CSAR, ouvertes par la fiche code (fiche.js)
     data/<theme>/<jeu>.json    généré par build_data.py, ne pas éditer à la main
+    data/nouveautes/nouveautes.json   dernières mises à jour affichées en page d'accueil, écrit à la main (cf. CONTRIBUTING.md)
     data/groupage/arbre.json   généré par build_arbre.py, ne pas éditer à la main
     data/groupage/entrees.json   généré par build_entrees.py, ne pas éditer à la main
     data/smr/<section>/<jeu>.json   généré par build_smr.py, ne pas éditer à la main
@@ -187,6 +188,9 @@ correct même sans CSS.
 
 ## Mettre à jour un référentiel
 
+Toute modification visible du site ajoute une entrée aux nouveautés de la page
+d'accueil : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
 1. Remplacer le fichier dans `data/<theme>/<fichier>.xlsx` (même nom, mêmes colonnes).
 2. `pip install -r scripts/requirements.txt` (une fois).
 3. `python scripts/build_data.py` — régénère le JSON de chaque xlsx déclaré dans `JEUX`.
@@ -195,7 +199,8 @@ correct même sans CSS.
    de codes de chaque liste qu'il cite.
 4. Vérifier en local (`python -m http.server 8000 --directory docs`, puis
    http://localhost:8000).
-5. Committer **le xlsx et les JSON générés ensemble**, pousser.
+5. Ajouter une entrée en tête de `docs/assets/data/nouveautes/nouveautes.json`.
+6. Committer **le xlsx, les JSON générés et l'entrée ensemble**, pousser.
 
 L'arrêté tarifaire suit le même chemin, à chaque campagne : remplacer
 `data/groupage/tarifs.xlsx` par le classeur de l'ATIH (même nom), puis lancer
