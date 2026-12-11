@@ -1,0 +1,39 @@
+# Toute PR qui modifie le site ou ses données ajoute une entrée aux nouveautés
+# de la page d'accueil (cf. CONTRIBUTING.md). Le label « sans-nouveaute »
+# lève la vérification pour une modification invisible de l'utilisateur.
+
+name: Nouveautés
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tests du site
+        run: node --test
+
+      - name: Une entrée de nouveauté si data/ ou docs/ change
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'sans-nouveaute') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          fichiers=$(gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files?per_page=100" --paginate --jq '.[].filename')
+          if ! echo "$fichiers" | grep -q -E '^(data|docs)/'; then
+            echo "Ni data/ ni docs/ ne changent : pas d'entrée requise."
+            exit 0
+          fi
+          if echo "$fichiers" | grep -q -x 'docs/assets/data/nouveautes/nouveautes.json'; then
+            echo "Entrée de nouveauté présente."
+            exit 0
+          fi
+          echo "::error::Cette PR modifie data/ ou docs/ sans ajouter d'entrée à docs/assets/data/nouveautes/nouveautes.json (cf. CONTRIBUTING.md). Si la modification est invisible pour l'utilisateur, ajouter le label « sans-nouveaute »."
+          exit 1

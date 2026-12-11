@@ -19,6 +19,7 @@ import { filtre, indexer, normaliser } from "../docs/assets/js/recherche.js";
 import { casDesListes, cheminVers, noeudsCorrespondants, preparer, resumeResultat } from "../docs/assets/js/arbre_graphe.js";
 import { estExclue, gnSansSeverite2, graphie, normaliserActe, tailleListeExclusion } from "../docs/assets/js/smr.js";
 import { casDeLourdeur, construire } from "../docs/assets/js/smr_arbre.js";
+import { champParId, themeParSlug } from "../docs/assets/js/registry.js";
 
 // ==== Exclusions des CMA MCO (volume 1, annexe 5) ====
 
@@ -350,4 +351,23 @@ test("casDeLourdeur : niveaux C puis B au-dessus du plancher, règles combinées
     plancher: "A",
     niveaux: [{ niveau: "B", conditions: ["âge de 0 à 12 ans", "dépendance physique de 9 à 16"] }],
   });
+});
+
+// ==== Nouveautés de la page d'accueil ====
+
+test("nouveautes.json : dates valides, de la plus récente à la plus ancienne, thèmes existants", () => {
+  const { entrees } = JSON.parse(fs.readFileSync("docs/assets/data/nouveautes/nouveautes.json", "utf8"));
+  assert.ok(entrees.length > 0);
+  for (const e of entrees) {
+    assert.match(e.date, /^\d{4}-\d{2}-\d{2}$/, e.date);
+    assert.ok(!Number.isNaN(Date.parse(e.date)), e.date);
+    assert.ok(typeof e.texte === "string" && e.texte.trim() !== "", e.date);
+    if (e.champ) assert.ok(champParId(e.champ), `${e.date} : champ ${e.champ}`);
+    if (e.theme) {
+      const theme = themeParSlug(e.theme, e.champ);
+      assert.ok(theme && (!e.champ || !theme.champ || theme.champ === e.champ), `${e.date} : thème ${e.theme}`);
+    }
+  }
+  const dates = entrees.map((e) => e.date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
 });

@@ -1,0 +1,16 @@
+{
+  "entrees": [
+    { "date": "2026-12-11", "theme": "germe", "texte": "Bartonella henselae : code du germe B96.88 (au lieu de A28.1)." },
+    { "date": "2026-12-03", "champ": "mco", "theme": "complications", "texte": "Liste des codes de complication mise à jour." },
+    { "date": "2026-11-04", "theme": "codes-o-p", "texte": "O43.8 et P02.2 corrigés ; ARCF ajouté aux mots-clés de O68.-." },
+    { "date": "2026-11-04", "champ": "mco", "theme": "complications", "texte": "Classeur du service repris tel quel ; la date des données est celle du classeur." },
+    { "date": "2026-11-03", "theme": "codes-o-p", "texte": "Nouvelle version du classeur : classement par codes O, coche « D'emblée » quand la traduction est directe." },
+    { "date": "2026-11-03", "texte": "Tableaux : les colonnes de codes et « Commentaire » ne sont plus tronquées." },
+    { "date": "2026-10-22", "champ": "mco", "theme": "complications", "texte": "Nouveau thème : complications des actes, avec les codes T et Y à associer et le niveau de CMA." },
+    { "date": "2026-10-19", "theme": "codes-o-p", "texte": "Nouveau thème : codes O de la mère → codes P du nouveau-né." },
+    { "date": "2026-10-07", "champ": "mco", "theme": "arbre", "texte": "Algorithme : les diagnostics d'entrée de chaque CMD s'ouvrent depuis sa racine." },
+    { "date": "2026-09-28", "champ": "smr", "theme": "arbre", "texte": "Algorithme SMR dessiné comme celui du MCO." },
+    { "date": "2026-09-25", "champ": "smr", "theme": "fiche", "texte": "Nouveau champ SMR : fiche code, listes, algorithme, tarifs, erreurs, pondérations et transcodage CSAR ↔ CSARR." },
+    { "date": "2026-09-24", "champ": "mco", "theme": "tarifs", "texte": "Nouveau thème : tarifs des GHS du secteur public." }
+  ]
+}

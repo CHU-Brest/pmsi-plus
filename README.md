@@ -32,7 +32,7 @@ individuelle — sont repris ici :
 | SMR | Groupage (depuis la fiche) | CMA et exclusions | CMA SMR (diagnostics et actes CCAM) et vérificateur d'exclusion par les codes orientant dans le GN |
 | SMR | Réadaptation | Pondérations des actes | pondération des actes CSARR et CCAM de réadaptation, modulateurs de lieu et de temps |
 | SMR | Réadaptation | Transcodage CSAR ↔ CSARR | acte CSARR que la fonction groupage retient pour chaque acte CSAR, intervenant et modalité ; lecture inverse (actes CSAR qui aboutissent à un acte CSARR) ; écarts entre le fichier de pondérations CSAR et le CSARR transcodé |
-| commun | Référentiels | Acronymes & abréviations | sigles médicaux et leur signification |
+| commun | Référentiels | Acronymes & abréviations médicales | sigles médicaux et leur signification |
 
 Ce dépôt est public : rien de ce qui touche à l'activité de l'établissement ou à un
 patient n'y a sa place, même agrégé ou censuré. Un thème qui n'est pas un référentiel
@@ -88,7 +88,7 @@ scripts/
   build_cma.py                annexes 4 et 5 du volume 1 → cma_exclusions.json (pymupdf)
   build_entrees.py            diagnostics d'entrée du volume 2 → entrees.json (bibliothèque standard)
   build_smr.py                data/smr/<section>/ → docs/assets/data/smr/<section>/*.json (openpyxl ; pymupdf pour les pages du manuel)
-  millesime.py                date du drapeau de fraîcheur, commune aux deux scripts
+  millesime.py                date du drapeau de fraîcheur, commune à tous les scripts build_*.py
   requirements.txt
 
 tests/                        fonctions pures des scripts (unittest) et du site (node --test)
@@ -114,7 +114,9 @@ docs/                         racine servie par GitHub Pages
       themes/smr/<module>.js   les thèmes propres au SMR, dans le sous-dossier de leur champ
       themes/smr/fiche_actes.js   fiches des actes CSARR, CCAM et CSAR, ouvertes par la fiche code (fiche.js)
     data/<theme>/<jeu>.json    généré par build_data.py, ne pas éditer à la main
+    data/nouveautes/nouveautes.json   dernières mises à jour affichées en page d'accueil, écrit à la main (cf. CONTRIBUTING.md)
     data/groupage/arbre.json   généré par build_arbre.py, ne pas éditer à la main
+    data/groupage/cma_exclusions.json   généré par build_cma.py, ne pas éditer à la main
     data/groupage/entrees.json   généré par build_entrees.py, ne pas éditer à la main
     data/smr/<section>/<jeu>.json   généré par build_smr.py, ne pas éditer à la main
     img/{rh,les}.png           copies de data/medicaments/ servies par le site
@@ -126,8 +128,8 @@ navigateur (`<script type="module">`, `import` standard). Rien à installer pour
 le site — un éditeur de texte et un serveur statique local suffisent.
 
 GitHub Pages ne sert que des fichiers statiques, sans interpréteur côté serveur. Comme
-chaque thème gardé ici est une recherche plein texte sur un petit référentiel (moins de
-24 000 lignes, quelques centaines de kilo-octets par jeu), une recherche câblée dans le
+chaque thème gardé ici est une recherche plein texte sur un référentiel de taille modeste (au
+plus quelques dizaines de milliers de lignes et quelques mégaoctets par jeu), une recherche câblée dans le
 navigateur — sans aller-retour serveur — est plus simple à maintenir qu'un pipeline de
 build pour un résultat équivalent.
 
@@ -137,7 +139,7 @@ Le site suit le **système de design du CDC** (Entrepôt de Données de Santé, 
 Brest). Ses jetons — couleurs, typographie, formes, espacement, ombres — sont repris en
 tête de `docs/assets/css/style.css`, sous les mêmes noms que dans la charte, pour qu'une
 évolution de celle-ci se reporte ici d'un coup d'œil. Aucun composant n'écrit de couleur
-en dur.
+en dur, sauf le voile du tiroir sur petit écran (`rgb(15 27 45 / 0.45)`).
 
 Trois partis pris de la charte gouvernent tout le reste, et ne doivent pas être
 contournés au cas par cas :
@@ -160,8 +162,8 @@ Lucide posés en masque CSS (`--i-*`), donc toujours de la couleur du texte cour
 aucun emoji sur le site, sauf le 🚧 qui signale dans la barre latérale un thème en
 travaux (`travaux: true` dans `registry.js`).
 
-Côté clavier : `/` ramène au champ de recherche, `Échap` l'efface (et referme le tiroir
-sur petit écran), les en-têtes de colonnes se trient à `Entrée` ou `Espace`.
+Côté clavier : `/` ramène au champ de recherche, `Échap` l'efface ; sur petit écran, un
+`Échap` champ vide referme le tiroir ; les en-têtes de colonnes se trient à `Entrée` ou `Espace`.
 
 Le sélecteur **MCO · SMR**, en tête de la barre latérale, choisit le champ PMSI : la barre
 latérale et la page d'accueil n'affichent que les thèmes du champ choisi (`champ: "mco"` ou
@@ -187,15 +189,22 @@ correct même sans CSS.
 
 ## Mettre à jour un référentiel
 
-1. Remplacer le fichier dans `data/<theme>/<fichier>.xlsx` (même nom, mêmes colonnes).
+Toute modification visible du site ajoute une entrée aux nouveautés de la page
+d'accueil : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+1. Remplacer le fichier dans `data/<theme>/` (même nom, mêmes colonnes ; xlsx, ou csv
+   pour `groupage/cma.csv`).
 2. `pip install -r scripts/requirements.txt` (une fois).
-3. `python scripts/build_data.py` — régénère le JSON de chaque xlsx déclaré dans `JEUX`.
+3. `python scripts/build_data.py` — régénère le JSON de chaque fichier déclaré dans `JEUX`
+   (une feuille par JSON pour un classeur déclaré plusieurs fois, comme
+   `liste_code_complications.xlsx`).
    Si ce sont les listes de la fonction groupage (`data/groupage/*.xlsx`) qui ont changé,
    lancer ensuite `python scripts/build_arbre.py` : l'arbre embarque le nom et le nombre
    de codes de chaque liste qu'il cite.
 4. Vérifier en local (`python -m http.server 8000 --directory docs`, puis
    http://localhost:8000).
-5. Committer **le xlsx et les JSON générés ensemble**, pousser.
+5. Ajouter une entrée en tête de `docs/assets/data/nouveautes/nouveautes.json`.
+6. Committer **le xlsx, les JSON générés et l'entrée ensemble**, pousser.
 
 L'arrêté tarifaire suit le même chemin, à chaque campagne : remplacer
 `data/groupage/tarifs.xlsx` par le classeur de l'ATIH (même nom), puis lancer
@@ -311,6 +320,8 @@ Les fonctions pures des scripts et du site ont leurs tests, sans autre dépendan
     python -m unittest discover tests
     node --test
 
+`node --test` tourne aussi sur chaque pull request (voir Déploiement).
+
 Les scripts ont leur test de non-régression, le filet à passer avant tout changement
 d'un script. Sans modification des sources de `data/`, les JSON regénérés sont identiques
 à ceux qui sont commités, depuis un clone complet (voir `scripts/millesime.py`). Lancer
@@ -326,6 +337,12 @@ les cinq scripts dans cet ordre, puis vérifier que `git diff` ne rend rien :
 ## Déploiement
 
 Réglage unique, à faire une fois sur GitHub : **Settings → Pages → Build and deployment
-→ Deploy from a branch**, brancher sur `main` et le dossier `/docs`. Aucun workflow
-GitHub Actions : le site déployé est exactement ce qui est commité dans `docs/`, sans
+→ Deploy from a branch**, brancher sur `main` et le dossier `/docs`. Aucun workflow de
+déploiement : le site déployé est exactement ce qui est commité dans `docs/`, sans
 étape de build intermédiaire à maintenir ni à déboguer.
+
+Le seul workflow GitHub Actions, `.github/workflows/nouveautes.yml`, vérifie chaque pull
+request : il lance `node --test` et exige une entrée dans
+`docs/assets/data/nouveautes/nouveautes.json` dès que `data/` ou `docs/` change (label
+`sans-nouveaute` pour une modification invisible de l'utilisateur ; voir
+[CONTRIBUTING.md](CONTRIBUTING.md)). Le ruleset de `main` en fait un check obligatoire.
