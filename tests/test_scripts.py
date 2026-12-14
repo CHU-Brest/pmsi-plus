@@ -134,12 +134,23 @@ def ligne_accident(victime, *cases):
 
 
 class VerifierAccidents(unittest.TestCase):
-    def test_codes_et_intertitre(self):
+    def test_codes_et_intertitres(self):
         build_data.verifier_accidents([
             ligne_accident("Piéton", "(W51)", "V01", "-"),
             ligne_accident("Occupant de :", None, None, None),
             ligne_accident("– automobile", "V40", "V49.9", "V48"),
+            ligne_accident("Conducteur de :", None, None, None),
+            ligne_accident("– autobus", "V70", "V79", "V78"),
         ])
+
+    def test_ligne_sans_code_ni_deux_points(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "« Quadricycle »"):
+            build_data.verifier_accidents([
+                ligne_accident("Occupant de :", None, None),
+                ligne_accident("– véhicule à moteur à trois roues", "V30", "V31"),
+                ligne_accident("Quadricycle", None, None),
+                ligne_accident("– automobile", "V40", "V41"),
+            ])
 
     def test_case_illisible(self):
         with self.assertRaisesRegex(build_data.ErreurDonnees, r"« Cycliste ».*'V1 3'"):
@@ -167,11 +178,19 @@ class VerifierAccidents(unittest.TestCase):
             ])
 
     def test_note_en_bas_du_tableau(self):
-        with self.assertRaisesRegex(build_data.ErreurDonnees, "dernière ligne"):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "« Source : CIM-10 »"):
             build_data.verifier_accidents([
                 ligne_accident("Occupant de :", None, None),
                 ligne_accident("– automobile", "V40", "V41"),
                 ligne_accident("Source : CIM-10", None, None),
+            ])
+
+    def test_intertitre_en_derniere_ligne(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "dernière ligne"):
+            build_data.verifier_accidents([
+                ligne_accident("Occupant de :", None, None),
+                ligne_accident("– automobile", "V40", "V41"),
+                ligne_accident("Conducteur de :", None, None),
             ])
 
     def test_ligne_sans_tiret_apres_l_intertitre(self):

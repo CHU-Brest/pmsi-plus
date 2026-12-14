@@ -1,6 +1,6 @@
 {
   "entrees": [
-    { "date": "2026-12-14", "theme": "accidents-transport", "texte": "Nouveau thème : accidents de transport terrestre, catégorie CIM-10 selon la victime et ce avec quoi elle est entrée en collision." },
+    { "date": "2026-12-14", "theme": "accidents-transport", "texte": "Nouveau thème : accidents de transport terrestre, catégorie CIM-10 selon la victime et le type d'accident." },
     { "date": "2026-12-11", "champ": "mco", "theme": "acte", "texte": "Actes CCAM : 31 libellés tronqués rétablis (QEQM001 « …du sein », KCQM001 « …thyroïde »…) et sous-paragraphes corrigés (KCQM001 en 10.01.01.00)." },
     { "date": "2026-12-11", "theme": "germe", "texte": "Bartonella henselae : code du germe B96.88 (au lieu de A28.1)." },
     { "date": "2026-12-03", "champ": "mco", "theme": "complications", "texte": "Liste des codes de complication mise à jour." },

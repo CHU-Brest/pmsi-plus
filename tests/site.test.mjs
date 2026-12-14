@@ -356,11 +356,13 @@ test("casDeLourdeur : niveaux C puis B au-dessus du plancher, règles combinées
 
 // ==== Accidents de transport terrestre ====
 
-test("combinaisons : une ligne par case, l'intertitre préfixe les lignes en tiret", () => {
+test("combinaisons : une ligne par case, chaque intertitre préfixe les lignes de son groupe", () => {
   const lignes = [
     { Victime: "Piéton", Cycle: "V01", Train: "V05" },
     { Victime: "Occupant de :", Cycle: null, Train: null },
     { Victime: "– automobile", Cycle: "V41", Train: "V45" },
+    { Victime: "Conducteur de :", Cycle: null, Train: null },
+    { Victime: "– autobus", Cycle: "V71", Train: "V75" },
   ];
   const victime = "Victime et moyen de transport";
   const contrepartie = "En collision avec ou impliquée dans";
@@ -369,6 +371,8 @@ test("combinaisons : une ligne par case, l'intertitre préfixe les lignes en tir
     { [victime]: "Piéton", [contrepartie]: "Train", "Code CIM-10": "V05" },
     { [victime]: "Occupant de : automobile", [contrepartie]: "Cycle", "Code CIM-10": "V41" },
     { [victime]: "Occupant de : automobile", [contrepartie]: "Train", "Code CIM-10": "V45" },
+    { [victime]: "Conducteur de : autobus", [contrepartie]: "Cycle", "Code CIM-10": "V71" },
+    { [victime]: "Conducteur de : autobus", [contrepartie]: "Train", "Code CIM-10": "V75" },
   ]);
 });
 

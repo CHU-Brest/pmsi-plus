@@ -1177,16 +1177,9 @@ kbd {
 }
 
 /* Accidents de transport terrestre : tableau croisé, victime en ligne,
-   contrepartie en colonne. Les intitulés de colonne, longs, passent à la
-   ligne et se coupent en fin de ligne ; sur petit écran, le tableau défile
-   plutôt que de se comprimer, la colonne des victimes restant en vue. */
-.zone-matrice {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  background: var(--surface-card);
-  border: var(--bw-hair) solid var(--border-default);
-}
-
+   contrepartie en colonne, dans une `.zone-tableau` qui défile. Les
+   intitulés de colonne, longs, passent à la ligne et se coupent en fin de
+   ligne ; la colonne des victimes reste en vue quand le tableau défile. */
 table.matrice {
   min-width: 100%;
   border-collapse: separate;
@@ -1245,6 +1238,17 @@ table.matrice td.code {
 
 table.matrice tbody:last-child tr:last-child > * {
   border-bottom: none;
+}
+
+/* En dessous de cette largeur de fenêtre, le tableau défile de toute
+   façon : une largeur minimale de colonne évite des intitulés coupés
+   syllabe par syllabe sur une quinzaine de lignes. Au-dessus, il tient
+   sans défiler, et ce minimum l'en empêcherait. Pas à l'impression : la
+   page ne défile pas. */
+@media screen and (max-width: 1250px) {
+  table.matrice thead tr:last-child th {
+    min-width: 6.5rem;
+  }
 }
 
 @media (max-width: 600px) {
@@ -2749,7 +2753,8 @@ ol.chemin > li::before {
   .lien-depot,
   .barre-outils,
   .pagination,
-  .lien-evitement {
+  .lien-evitement,
+  .recherche-combinaison {
     display: none !important;
   }
 
@@ -2762,8 +2767,7 @@ ol.chemin > li::before {
     margin-top: 0;
   }
 
-  .zone-tableau,
-  .zone-matrice {
+  .zone-tableau {
     overflow: visible;
     border: none;
     box-shadow: none;

@@ -18,9 +18,9 @@ function estIntertitre(ligne, contreparties) {
 }
 
 /** Une ligne par case du tableau : victime, contrepartie, code. Un
- *  intertitre préfixe les lignes en tiret qui le suivent (« – automobile »
- *  → « Occupant de : automobile ») ; build_data.py garantit que ce sont
- *  toutes celles de son groupe. */
+ *  intertitre préfixe les lignes de son groupe, qui commencent toutes par
+ *  un tiret (build_data.py le vérifie) : « – automobile » → « Occupant de :
+ *  automobile ». */
 export function combinaisons(lignes) {
   const [colonneVictime, ...contreparties] = Object.keys(lignes[0]);
   const resultat = [];
@@ -31,7 +31,7 @@ export function combinaisons(lignes) {
       intertitre = libelle;
       continue;
     }
-    const victime = intertitre && TIRET.test(libelle) ? `${intertitre} ${libelle.replace(TIRET, "")}` : libelle;
+    const victime = intertitre ? `${intertitre} ${libelle.replace(TIRET, "")}` : libelle;
     for (const c of contreparties) {
       resultat.push({ [VICTIME]: victime, [CONTREPARTIE]: c, [CODE]: ligne[c] });
     }
@@ -74,7 +74,7 @@ function matrice(lignes) {
   return el(
     "div",
     // Focalisable : le clavier fait défiler les colonnes masquées.
-    { class: "zone-matrice", tabindex: "0", role: "region", "aria-label": "Tableau des accidents de transport terrestre" },
+    { class: "zone-tableau", tabindex: "0", role: "region", "aria-label": "Tableau des accidents de transport terrestre" },
     el(
       "table",
       { class: "matrice" },
@@ -112,17 +112,20 @@ export async function rendre(conteneur) {
     el(
       "p",
       {},
-      "Catégorie CIM-10 d'un accident de transport terrestre, selon la victime (en ligne) et ce avec quoi elle est entrée en collision (en colonne)."
+      "Catégorie CIM-10 d'un accident de transport terrestre, selon la victime (en ligne) et le type d'accident (en colonne) : collision avec…, accident sans collision, autre et sans précision. Le tableau s'arrête à V80 : l'occupant d'un train, d'un tramway ou d'un véhicule spécial (V81-V86) et les accidents où le mode de transport de la victime ou le type de véhicule n'est pas connu (V87-V89) n'y figurent pas."
     ),
     el(
       "p",
       {},
-      "Une catégorie à trois caractères se complète du quatrième caractère que lui donne la CIM-10 (accident de la circulation ou non, conducteur ou passager…). Entre parenthèses : un code hors des accidents de transport. « - » : pas de code."
+      "Une catégorie V à trois caractères se complète d'un quatrième, à lire sous la catégorie dans la CIM-10 : selon la catégorie, accident de la circulation ou non, rôle de la victime (conducteur, passager…). Pour les catégories en 9 (V09, V19… V79), il distingue aussi la collision avec un véhicule à moteur autre ou sans précision (colonne « Autre véhicule à moteur ») de l'accident autre ou sans précision (dernière colonne), qui portent la même catégorie."
+    ),
+    el(
+      "p",
+      {},
+      "Entre parenthèses : un code hors des accidents de transport, dont le quatrième caractère est le lieu de l'événement. « - » : pas de catégorie dans le tableau."
     ),
     el("hr", { class: "separateur" }),
-    matrice(jeu.lignes),
-    el("hr", { class: "separateur" }),
-    el("h2", {}, "Chercher une combinaison")
+    matrice(jeu.lignes)
   );
 
   const zoneResultats = el("div", {});
@@ -132,7 +135,17 @@ export async function rendre(conteneur) {
     onInput: (valeur) => afficher(valeur),
   });
 
-  conteneur.append(el("div", { class: "barre-outils" }, champ), zoneResultats);
+  // Rien à imprimer ici : le tableau croisé porte déjà chaque combinaison.
+  conteneur.append(
+    el(
+      "section",
+      { class: "recherche-combinaison" },
+      el("hr", { class: "separateur" }),
+      el("h2", {}, "Chercher une combinaison"),
+      el("div", { class: "barre-outils" }, champ),
+      zoneResultats
+    )
+  );
 
   function afficher(requete) {
     const filtre = recherche.filtre(requete);

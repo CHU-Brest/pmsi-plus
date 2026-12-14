@@ -387,10 +387,10 @@ RE_CASE_ACCIDENT = re.compile(r"V\d{2}(\.\d)?|\(W\d{2}\)|-")
 def verifier_accidents(lignes: list[dict]) -> None:
     """Chaque case porte une catégorie V (« V43 », « V49.9 »), un code hors
     des accidents de transport entre parenthèses (« (W51) ») ou « - ». Une
-    ligne sans aucune case est un intertitre (« Occupant de : ») : les
-    lignes qui le suivent, jusqu'à la fin du tableau ou à l'intertitre
-    suivant, commencent par « – », et seules elles. Le site range ces lignes
-    sous l'intertitre."""
+    ligne sans aucune case est un intertitre, terminé par « : » (« Occupant
+    de : ») : les lignes qui le suivent, jusqu'à la fin du tableau ou à
+    l'intertitre suivant, commencent par « – », et seules elles. Le site
+    range ces lignes sous l'intertitre."""
     nom = "tableau_accidents_terrestres.xlsx"
     if not lignes:
         raise ErreurDonnees(f"{nom} : aucune ligne")
@@ -401,8 +401,8 @@ def verifier_accidents(lignes: list[dict]) -> None:
         if not isinstance(victime, str) or not victime.strip():
             raise ErreurDonnees(f"{nom} : ligne sans victime {list(ligne.values())}")
         if all(v is None for v in cases):
-            if victime.startswith("–"):
-                raise ErreurDonnees(f"{nom}, ligne « {victime} » : aucune case, mais un « – » de ligne de groupe, pas d'intertitre")
+            if victime.startswith("–") or not victime.rstrip().endswith(":"):
+                raise ErreurDonnees(f"{nom}, ligne « {victime} » : aucune case, mais pas un intertitre terminé par « : »")
             if intertitre_vide:
                 raise ErreurDonnees(f"{nom}, ligne « {victime} » : intertitre à la suite d'un intertitre")
             dans_groupe = intertitre_vide = True
