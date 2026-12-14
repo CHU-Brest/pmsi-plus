@@ -59,8 +59,9 @@ data/                        sources de vérité : xlsx tels que fournis par le 
   germes/germes.xlsx
   codes_op/codes_op.xlsx      correspondance codes O (mère) → codes P (nouveau-né), classeur du DIM tel que livré (V3) ; feuille « classement par codes O », dont le vert sur « Affection / Mots-clés » devient la colonne « D'emblée »
   accidents/tableau_accidents_terrestres.xlsx   tableau croisé du DIM tel que livré : victime en ligne, contrepartie en colonne,
-                              en-tête en ligne 3 ; une case hors de la forme « V43 », « V49.9 », « (W51) » ou « - » (hors
-                              intertitre comme « Occupant de : ») arrête la conversion
+                              en-tête en ligne 3. Arrêtent la conversion : une case hors de la forme « V43 », « V49.9 »,
+                              « (W51) » ou « - » ; une ligne sans case (intertitre, comme « Occupant de : ») que ne suit
+                              aucune ligne en « – » ; une ligne en « – » hors du groupe d'un intertitre, ou sans « – » dans ce groupe
   complications/liste_code_complications.xlsx   complications des actes, codes T et codes Y de circonstances : trois feuilles, chacune lue
                               dans son propre JSON ; la colonne CMA du classeur est remplacée sur le site par le niveau de la liste de l'ATIH.
                               Classeur du service tel qu'il est travaillé, jamais retouché : build_data.py nomme ses colonnes

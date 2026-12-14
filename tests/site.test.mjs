@@ -370,7 +370,6 @@ test("combinaisons : une ligne par case, l'intertitre préfixe les lignes en tir
     { [victime]: "Occupant de : automobile", [contrepartie]: "Cycle", "Code CIM-10": "V41" },
     { [victime]: "Occupant de : automobile", [contrepartie]: "Train", "Code CIM-10": "V45" },
   ]);
-  assert.deepEqual(combinaisons([]), []);
 });
 
 // ==== Nouveautés de la page d'accueil ====

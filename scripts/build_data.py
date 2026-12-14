@@ -387,16 +387,36 @@ RE_CASE_ACCIDENT = re.compile(r"V\d{2}(\.\d)?|\(W\d{2}\)|-")
 def verifier_accidents(lignes: list[dict]) -> None:
     """Chaque case porte une catégorie V (« V43 », « V49.9 »), un code hors
     des accidents de transport entre parenthèses (« (W51) ») ou « - ». Une
-    ligne sans aucune case est un intertitre (« Occupant de : »)."""
+    ligne sans aucune case est un intertitre (« Occupant de : ») : les
+    lignes qui le suivent, jusqu'à la fin du tableau ou à l'intertitre
+    suivant, commencent par « – », et seules elles. Le site range ces lignes
+    sous l'intertitre."""
+    nom = "tableau_accidents_terrestres.xlsx"
+    if not lignes:
+        raise ErreurDonnees(f"{nom} : aucune ligne")
+    dans_groupe = False  # après un intertitre
+    intertitre_vide = False  # intertitre sans ligne encore
     for ligne in lignes:
         victime, *cases = ligne.values()
         if not isinstance(victime, str) or not victime.strip():
-            raise ErreurDonnees(f"tableau_accidents_terrestres.xlsx : ligne sans victime {list(ligne.values())}")
+            raise ErreurDonnees(f"{nom} : ligne sans victime {list(ligne.values())}")
         if all(v is None for v in cases):
+            if victime.startswith("–"):
+                raise ErreurDonnees(f"{nom}, ligne « {victime} » : aucune case, mais un « – » de ligne de groupe, pas d'intertitre")
+            if intertitre_vide:
+                raise ErreurDonnees(f"{nom}, ligne « {victime} » : intertitre à la suite d'un intertitre")
+            dans_groupe = intertitre_vide = True
             continue
+        if victime.startswith("–") != dans_groupe:
+            raise ErreurDonnees(
+                f"{nom}, ligne « {victime} » : seules les lignes qui suivent un intertitre commencent par « – », et toutes"
+            )
+        intertitre_vide = False
         fautives = [v for v in cases if not (isinstance(v, str) and RE_CASE_ACCIDENT.fullmatch(v))]
         if fautives:
-            raise ErreurDonnees(f"tableau_accidents_terrestres.xlsx, ligne « {victime} » : case(s) illisible(s) {fautives}")
+            raise ErreurDonnees(f"{nom}, ligne « {victime} » : case(s) illisible(s) {fautives}")
+    if intertitre_vide:
+        raise ErreurDonnees(f"{nom} : intertitre en dernière ligne")
 
 
 # Contrôles propres à un jeu, après lecture et avant écriture du JSON, par

@@ -153,6 +153,54 @@ class VerifierAccidents(unittest.TestCase):
         with self.assertRaises(build_data.ErreurDonnees):
             build_data.verifier_accidents([ligne_accident(None, "V20", "V21", "V29")])
 
+    def test_aucune_ligne(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "aucune ligne"):
+            build_data.verifier_accidents([])
+
+    def test_ligne_sans_code_au_milieu_du_groupe(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "« – quadricycle »"):
+            build_data.verifier_accidents([
+                ligne_accident("Occupant de :", None, None),
+                ligne_accident("– automobile", "V40", "V41"),
+                ligne_accident("– quadricycle", None, None),
+                ligne_accident("– camionnette ou pick-up", "V50", "V51"),
+            ])
+
+    def test_note_en_bas_du_tableau(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "dernière ligne"):
+            build_data.verifier_accidents([
+                ligne_accident("Occupant de :", None, None),
+                ligne_accident("– automobile", "V40", "V41"),
+                ligne_accident("Source : CIM-10", None, None),
+            ])
+
+    def test_ligne_sans_tiret_apres_l_intertitre(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "« Cavalier »"):
+            build_data.verifier_accidents([
+                ligne_accident("Occupant de :", None, None),
+                ligne_accident("– automobile", "V40", "V41"),
+                ligne_accident("Cavalier", "V80.1", "V80.2"),
+            ])
+
+    def test_trait_d_union_au_lieu_du_tiret(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "« - automobile »"):
+            build_data.verifier_accidents([
+                ligne_accident("Occupant de :", None, None),
+                ligne_accident("- automobile", "V40", "V41"),
+            ])
+
+    def test_deux_intertitres_de_suite(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "à la suite d'un intertitre"):
+            build_data.verifier_accidents([
+                ligne_accident("Occupant de :", None, None),
+                ligne_accident("Conducteur de :", None, None),
+                ligne_accident("– automobile", "V40", "V41"),
+            ])
+
+    def test_tiret_hors_groupe(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "« – automobile »"):
+            build_data.verifier_accidents([ligne_accident("– automobile", "V40", "V41")])
+
 
 class RegleCombinee(unittest.TestCase):
     def test_tranches_continues(self):

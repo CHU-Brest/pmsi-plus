@@ -2762,7 +2762,8 @@ ol.chemin > li::before {
     margin-top: 0;
   }
 
-  .zone-tableau {
+  .zone-tableau,
+  .zone-matrice {
     overflow: visible;
     border: none;
     box-shadow: none;

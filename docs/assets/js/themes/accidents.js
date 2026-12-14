@@ -19,9 +19,9 @@ function estIntertitre(ligne, contreparties) {
 
 /** Une ligne par case du tableau : victime, contrepartie, code. Un
  *  intertitre préfixe les lignes en tiret qui le suivent (« – automobile »
- *  → « Occupant de : automobile »). */
+ *  → « Occupant de : automobile ») ; build_data.py garantit que ce sont
+ *  toutes celles de son groupe. */
 export function combinaisons(lignes) {
-  if (!lignes.length) return [];
   const [colonneVictime, ...contreparties] = Object.keys(lignes[0]);
   const resultat = [];
   let intertitre = null;
@@ -73,7 +73,8 @@ function matrice(lignes) {
     );
   return el(
     "div",
-    { class: "zone-matrice" },
+    // Focalisable : le clavier fait défiler les colonnes masquées.
+    { class: "zone-matrice", tabindex: "0", role: "region", "aria-label": "Tableau des accidents de transport terrestre" },
     el(
       "table",
       { class: "matrice" },
@@ -127,7 +128,7 @@ export async function rendre(conteneur) {
   const zoneResultats = el("div", {});
   const champ = champMotsClefs({
     id: "accidents_recherche",
-    exemple: "ex. : cycliste automobile",
+    exemple: "ex. : piéton train",
     onInput: (valeur) => afficher(valeur),
   });
 
