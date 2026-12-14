@@ -1176,6 +1176,89 @@ kbd {
   color: var(--text-primary);
 }
 
+/* Accidents de transport terrestre : tableau croisé, victime en ligne,
+   contrepartie en colonne, dans une `.zone-tableau` qui défile. Les
+   intitulés de colonne, longs, passent à la ligne et se coupent en fin de
+   ligne ; la colonne des victimes reste en vue quand le tableau défile. */
+table.matrice {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: var(--text-body-sm);
+}
+
+table.matrice th,
+table.matrice td {
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--bw-hair) solid var(--slate-200);
+}
+
+table.matrice thead th {
+  vertical-align: bottom;
+  background: var(--surface-muted);
+  font-weight: var(--fw-semibold);
+  color: var(--slate-600);
+  hyphens: auto;
+}
+
+table.matrice thead tr:last-child th,
+table.matrice thead th[rowspan] {
+  border-bottom: var(--bw-thick) solid var(--border-default);
+}
+
+table.matrice thead th[rowspan],
+table.matrice tbody th {
+  position: sticky;
+  left: 0;
+  width: 12rem;
+  min-width: 12rem;
+  border-right: var(--bw-hair) solid var(--slate-200);
+  hyphens: auto;
+}
+
+table.matrice tbody th {
+  background: var(--surface-card);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+table.matrice tbody th[scope="rowgroup"],
+table.matrice tbody th[scope="rowgroup"] + td {
+  background: var(--surface-muted);
+}
+
+table.matrice td.code {
+  white-space: nowrap;
+  font: var(--text-data);
+  font-feature-settings: var(--num-tabular);
+  color: var(--text-primary);
+}
+
+table.matrice tbody:last-child tr:last-child > * {
+  border-bottom: none;
+}
+
+/* En dessous de cette largeur de fenêtre, le tableau défile de toute
+   façon : une largeur minimale de colonne évite des intitulés coupés
+   syllabe par syllabe sur une quinzaine de lignes. Au-dessus, il tient
+   sans défiler, et ce minimum l'en empêcherait. Pas à l'impression : la
+   page ne défile pas. */
+@media screen and (max-width: 1250px) {
+  table.matrice thead tr:last-child th {
+    min-width: 6.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  table.matrice thead th[rowspan],
+  table.matrice tbody th {
+    width: 8rem;
+    min-width: 8rem;
+  }
+}
+
 /* Accueil : une carte par thème, en grille fluide. */
 .grille-themes {
   display: grid;
@@ -2670,7 +2753,8 @@ ol.chemin > li::before {
   .lien-depot,
   .barre-outils,
   .pagination,
-  .lien-evitement {
+  .lien-evitement,
+  .recherche-combinaison {
     display: none !important;
   }
 
