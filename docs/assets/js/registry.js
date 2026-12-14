@@ -57,6 +57,13 @@ const REGISTRY = [
     resume: "Codes O de la mère → codes P du nouveau-né qui en découlent.",
   },
   {
+    section: "CIM-10",
+    slug: "accidents-transport",
+    titre: "Accidents de transport terrestre",
+    module: "accidents",
+    resume: "Victime et ce avec quoi elle est entrée en collision → catégorie CIM-10 de l'accident.",
+  },
+  {
     champ: "mco",
     section: "CIM-10",
     slug: "complications",

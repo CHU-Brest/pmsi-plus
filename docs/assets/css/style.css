@@ -1176,6 +1176,85 @@ kbd {
   color: var(--text-primary);
 }
 
+/* Accidents de transport terrestre : tableau croisé, victime en ligne,
+   contrepartie en colonne. Les intitulés de colonne, longs, passent à la
+   ligne et se coupent en fin de ligne ; sur petit écran, le tableau défile
+   plutôt que de se comprimer, la colonne des victimes restant en vue. */
+.zone-matrice {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background: var(--surface-card);
+  border: var(--bw-hair) solid var(--border-default);
+}
+
+table.matrice {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: var(--text-body-sm);
+}
+
+table.matrice th,
+table.matrice td {
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: var(--bw-hair) solid var(--slate-200);
+}
+
+table.matrice thead th {
+  vertical-align: bottom;
+  background: var(--surface-muted);
+  font-weight: var(--fw-semibold);
+  color: var(--slate-600);
+  hyphens: auto;
+}
+
+table.matrice thead tr:last-child th,
+table.matrice thead th[rowspan] {
+  border-bottom: var(--bw-thick) solid var(--border-default);
+}
+
+table.matrice thead th[rowspan],
+table.matrice tbody th {
+  position: sticky;
+  left: 0;
+  width: 12rem;
+  min-width: 12rem;
+  border-right: var(--bw-hair) solid var(--slate-200);
+  hyphens: auto;
+}
+
+table.matrice tbody th {
+  background: var(--surface-card);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+table.matrice tbody th[scope="rowgroup"],
+table.matrice tbody th[scope="rowgroup"] + td {
+  background: var(--surface-muted);
+}
+
+table.matrice td.code {
+  white-space: nowrap;
+  font: var(--text-data);
+  font-feature-settings: var(--num-tabular);
+  color: var(--text-primary);
+}
+
+table.matrice tbody:last-child tr:last-child > * {
+  border-bottom: none;
+}
+
+@media (max-width: 600px) {
+  table.matrice thead th[rowspan],
+  table.matrice tbody th {
+    width: 8rem;
+    min-width: 8rem;
+  }
+}
+
 /* Accueil : une carte par thème, en grille fluide. */
 .grille-themes {
   display: grid;

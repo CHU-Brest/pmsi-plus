@@ -55,6 +55,7 @@ JEUX: tuple[Jeu, ...] = (
     Jeu("intox", "substances.xlsx"),
     Jeu("germes", "germes.xlsx"),
     Jeu("codes_op", "codes_op.xlsx", feuille="classement par codes O"),
+    Jeu("accidents", "tableau_accidents_terrestres.xlsx", feuille="Feuil1"),
     Jeu("complications", "liste_code_complications.xlsx", feuille="Code complications actes", sortie="complications"),
     Jeu("complications", "liste_code_complications.xlsx", feuille="Codes T", sortie="codes_t"),
     Jeu("complications", "liste_code_complications.xlsx", feuille="Code Y de circonstances", sortie="codes_y"),
@@ -121,10 +122,16 @@ COLONNES_TEXTE_VIDE_SI_NULLE = {"_caracteristiques"}
 # site affiche à part), la colonne H n'a pas d'intitulé et la feuille
 # « Codes T » n'a pas de ligne d'en-tête : le script les nomme.
 #
+# Accidents de transport terrestre : tableau croisé du DIM, victime en
+# ligne, contrepartie en colonne. La ligne 2 porte le titre commun des
+# colonnes (« En collision avec ou impliquée dans : »), que le site écrit
+# lui-même ; l'en-tête est en ligne 3, et son dernier intitulé court sur
+# deux lignes.
+#
 # COLONNES_XLSX : intitulés lus → noms publiés, par (classeur, feuille). Un
 # intitulé ajouté, ôté ou déplacé arrête la conversion, plutôt que de publier
 # une colonne sous le nom d'une autre.
-LIGNE_ENTETE = {"tarifs.xlsx": 4}
+LIGNE_ENTETE = {"tarifs.xlsx": 4, "tableau_accidents_terrestres.xlsx": 3}
 COLONNES_XLSX = {
     ("tarifs.xlsx", "Tarifs public"): {
         "GHS": "GHS",
@@ -146,6 +153,20 @@ COLONNES_XLSX = {
         "Proposition de code plus précis le cas échéant à associer ou substituer": "Proposition de code plus précis le cas échéant à associer ou substituer",
         "Référence": "Référence",
         "": "Remarques",
+    },
+    ("tableau_accidents_terrestres.xlsx", "Feuil1"): {
+        "Victime et moyen de transport": "Victime et moyen de transport",
+        "Piéton ou animal": "Piéton ou animal",
+        "Cycle à pédales": "Cycle à pédales",
+        "Véhicule à moteur à deux ou trois roues": "Véhicule à moteur à deux ou trois roues",
+        "Automobile, pick-up ou camionnette": "Automobile, pick-up ou camionnette",
+        "Véhicule lourd ou bus (car)": "Véhicule lourd ou bus (car)",
+        "Autre véhicule à moteur": "Autre véhicule à moteur",
+        "Train ou véhicule ferroviaire": "Train ou véhicule ferroviaire",
+        "Autre véhicule sans moteur, y compris un véhicule à traction animale": "Autre véhicule sans moteur, y compris un véhicule à traction animale",
+        "Objet fixe ou stationnaire": "Objet fixe ou stationnaire",
+        "Accident de transport sans collision": "Accident de transport sans collision",
+        "Accident de transport, autre et sans précision AVP sans précision": "Accident de transport, autre et sans précision (AVP sans précision)",
     },
 }
 # Feuilles sans ligne d'en-tête : noms de leurs colonnes, données dès la
@@ -360,11 +381,30 @@ def verifier_actes(lignes: list[dict]) -> None:
         raise ErreurDonnees(f"actes.xlsx : {len(fautifs)} sous-paragraphe(s) hors de la forme 00.00.00.00 {fautifs[:10]}")
 
 
+RE_CASE_ACCIDENT = re.compile(r"V\d{2}(\.\d)?|\(W\d{2}\)|-")
+
+
+def verifier_accidents(lignes: list[dict]) -> None:
+    """Chaque case porte une catégorie V (« V43 », « V49.9 »), un code hors
+    des accidents de transport entre parenthèses (« (W51) ») ou « - ». Une
+    ligne sans aucune case est un intertitre (« Occupant de : »)."""
+    for ligne in lignes:
+        victime, *cases = ligne.values()
+        if not isinstance(victime, str) or not victime.strip():
+            raise ErreurDonnees(f"tableau_accidents_terrestres.xlsx : ligne sans victime {list(ligne.values())}")
+        if all(v is None for v in cases):
+            continue
+        fautives = [v for v in cases if not (isinstance(v, str) and RE_CASE_ACCIDENT.fullmatch(v))]
+        if fautives:
+            raise ErreurDonnees(f"tableau_accidents_terrestres.xlsx, ligne « {victime} » : case(s) illisible(s) {fautives}")
+
+
 # Contrôles propres à un jeu, après lecture et avant écriture du JSON, par
 # (thème, fichier) : data/actes/ et data/groupage/ ont chacun un actes.xlsx.
 VERIFICATIONS = {
     ("groupage", "tarifs.xlsx"): verifier_tarifs,
     ("actes", "actes.xlsx"): verifier_actes,
+    ("accidents", "tableau_accidents_terrestres.xlsx"): verifier_accidents,
 }
 
 # Campagne de l'arrêté tarifaire, que le classeur de l'ATIH ne nomme nulle

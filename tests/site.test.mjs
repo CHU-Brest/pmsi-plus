@@ -20,6 +20,7 @@ import { casDesListes, cheminVers, noeudsCorrespondants, preparer, resumeResulta
 import { estExclue, gnSansSeverite2, graphie, normaliserActe, tailleListeExclusion } from "../docs/assets/js/smr.js";
 import { casDeLourdeur, construire } from "../docs/assets/js/smr_arbre.js";
 import { champParId, themeParSlug } from "../docs/assets/js/registry.js";
+import { combinaisons } from "../docs/assets/js/themes/accidents.js";
 
 // ==== Exclusions des CMA MCO (volume 1, annexe 5) ====
 
@@ -351,6 +352,25 @@ test("casDeLourdeur : niveaux C puis B au-dessus du plancher, règles combinées
     plancher: "A",
     niveaux: [{ niveau: "B", conditions: ["âge de 0 à 12 ans", "dépendance physique de 9 à 16"] }],
   });
+});
+
+// ==== Accidents de transport terrestre ====
+
+test("combinaisons : une ligne par case, l'intertitre préfixe les lignes en tiret", () => {
+  const lignes = [
+    { Victime: "Piéton", Cycle: "V01", Train: "V05" },
+    { Victime: "Occupant de :", Cycle: null, Train: null },
+    { Victime: "– automobile", Cycle: "V41", Train: "V45" },
+  ];
+  const victime = "Victime et moyen de transport";
+  const contrepartie = "En collision avec ou impliquée dans";
+  assert.deepEqual(combinaisons(lignes), [
+    { [victime]: "Piéton", [contrepartie]: "Cycle", "Code CIM-10": "V01" },
+    { [victime]: "Piéton", [contrepartie]: "Train", "Code CIM-10": "V05" },
+    { [victime]: "Occupant de : automobile", [contrepartie]: "Cycle", "Code CIM-10": "V41" },
+    { [victime]: "Occupant de : automobile", [contrepartie]: "Train", "Code CIM-10": "V45" },
+  ]);
+  assert.deepEqual(combinaisons([]), []);
 });
 
 // ==== Nouveautés de la page d'accueil ====
