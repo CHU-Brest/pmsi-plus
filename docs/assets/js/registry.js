@@ -61,7 +61,7 @@ const REGISTRY = [
     slug: "accidents-transport",
     titre: "Accidents de transport terrestre",
     module: "accidents",
-    resume: "Victime et type d'accident (collision avec…, sans collision, sans précision) → catégorie CIM-10 (V01-V80).",
+    resume: "Victime et type d'accident (collision avec…, sans collision, hors circulation, sans précision) → catégorie CIM-10 (V01-V89).",
   },
   {
     champ: "mco",

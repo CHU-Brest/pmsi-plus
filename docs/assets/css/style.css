@@ -1229,8 +1229,11 @@ table.matrice tbody th[scope="rowgroup"] + td {
   background: var(--surface-muted);
 }
 
+/* Une case peut porter plusieurs codes, un par ligne (« W51 (sans chute) »
+   / « W03 (avec chute) ») : retours à la ligne gardés. La précision qui suit
+   un code (« (Occupant tout type) ») passe à la ligne au besoin. */
 table.matrice td.code {
-  white-space: nowrap;
+  white-space: pre-line;
   font: var(--text-data);
   font-feature-settings: var(--num-tabular);
   color: var(--text-primary);
@@ -1238,6 +1241,24 @@ table.matrice td.code {
 
 table.matrice tbody:last-child tr:last-child > * {
   border-bottom: none;
+}
+
+/* Notes du DIM sous le tableau (subdivisions à quatre caractères). */
+.note-matrice {
+  max-width: var(--largeur-lecture);
+  margin: var(--sp-4) 0 0;
+  font: var(--text-body-sm);
+  color: var(--text-secondary);
+}
+
+.note-matrice p,
+.note-matrice ul {
+  margin: 0;
+}
+
+.note-matrice ul {
+  padding-left: var(--sp-4);
+  list-style: none;
 }
 
 /* En dessous de cette largeur de fenêtre, le tableau défile de toute

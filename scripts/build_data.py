@@ -55,7 +55,7 @@ JEUX: tuple[Jeu, ...] = (
     Jeu("intox", "substances.xlsx"),
     Jeu("germes", "germes.xlsx"),
     Jeu("codes_op", "codes_op.xlsx", feuille="classement par codes O"),
-    Jeu("accidents", "tableau_accidents_terrestres.xlsx", feuille="Feuil1"),
+    Jeu("accidents", "tableau_accidents_terrestres.xlsx", feuille="tableau accidents terrestres"),
     Jeu("complications", "liste_code_complications.xlsx", feuille="Code complications actes", sortie="complications"),
     Jeu("complications", "liste_code_complications.xlsx", feuille="Codes T", sortie="codes_t"),
     Jeu("complications", "liste_code_complications.xlsx", feuille="Code Y de circonstances", sortie="codes_y"),
@@ -126,7 +126,8 @@ COLONNES_TEXTE_VIDE_SI_NULLE = {"_caracteristiques"}
 # ligne, contrepartie en colonne. La ligne 2 porte le titre commun des
 # colonnes (« En collision avec ou impliquée dans : »), que le site écrit
 # lui-même ; l'en-tête est en ligne 3, et son dernier intitulé court sur
-# deux lignes.
+# deux lignes. Saisi à la main : chaque texte y est débarrassé de ses
+# espaces superflus (FEUILLES_ESPACES).
 #
 # COLONNES_XLSX : intitulés lus → noms publiés, par (classeur, feuille). Un
 # intitulé ajouté, ôté ou déplacé arrête la conversion, plutôt que de publier
@@ -154,19 +155,21 @@ COLONNES_XLSX = {
         "Référence": "Référence",
         "": "Remarques",
     },
-    ("tableau_accidents_terrestres.xlsx", "Feuil1"): {
-        "Victime et moyen de transport": "Victime et moyen de transport",
-        "Piéton ou animal": "Piéton ou animal",
+    ("tableau_accidents_terrestres.xlsx", "tableau accidents terrestres"): {
+        "Victime et moyen de transport terrestre": "Victime et moyen de transport terrestre",
+        "Piéton": "Piéton",
+        "Animal monté": "Animal monté",
         "Cycle à pédales": "Cycle à pédales",
         "Véhicule à moteur à deux ou trois roues": "Véhicule à moteur à deux ou trois roues",
         "Automobile, pick-up ou camionnette": "Automobile, pick-up ou camionnette",
         "Véhicule lourd ou bus (car)": "Véhicule lourd ou bus (car)",
-        "Autre véhicule à moteur": "Autre véhicule à moteur",
         "Train ou véhicule ferroviaire": "Train ou véhicule ferroviaire",
         "Autre véhicule sans moteur, y compris un véhicule à traction animale": "Autre véhicule sans moteur, y compris un véhicule à traction animale",
         "Objet fixe ou stationnaire": "Objet fixe ou stationnaire",
         "Accident de transport sans collision": "Accident de transport sans collision",
-        "Accident de transport, autre et sans précision AVP sans précision": "Accident de transport, autre et sans précision (AVP sans précision)",
+        "Autre véhicule à moteur": "Autre véhicule à moteur",
+        "Accident de transport hors circulation": "Accident de transport hors circulation",
+        "Accident de transport sans précision, AVP sans précision": "Accident de transport sans précision (AVP sans précision)",
     },
 }
 # Feuilles sans ligne d'en-tête : noms de leurs colonnes, données dès la
@@ -174,6 +177,9 @@ COLONNES_XLSX = {
 SANS_ENTETE = {("liste_code_complications.xlsx", "Codes T"): ("Code T", "Libellé", "Précision")}
 # Colonne de codes saisie à la main, dont les espaces superflus sont retirés.
 COLONNES_CODES = {("liste_code_complications.xlsx", "Code complications actes"): "Code CIM10"}
+# Feuilles saisies à la main dont chaque texte est débarrassé de ses espaces
+# superflus, ligne par ligne (nettoyer_texte).
+FEUILLES_ESPACES = {("tableau_accidents_terrestres.xlsx", "tableau accidents terrestres")}
 
 
 class ErreurDonnees(Exception):
@@ -203,6 +209,13 @@ def renommer(cle: tuple[str, str | None], entetes: list[str]) -> list[str]:
 def nettoyer_code(code: str) -> str:
     """« A41.2      » → « A41.2 », « K28 .- » → « K28.- »."""
     return re.sub(r"\s+\.", ".", code.strip())
+
+
+def nettoyer_texte(texte: str) -> str:
+    """Espaces en bout de ligne ou doublés et lignes vides retirés, retours
+    à la ligne gardés : « V83.3  (Occupant tout type) » → « V83.3 (Occupant
+    tout type) », « Occupant *de :\\n » → « Occupant *de : »."""
+    return "\n".join(" ".join(ligne.split()) for ligne in texte.splitlines() if ligne.strip())
 
 
 # Surlignage porteur de sens, relu en colonne booléenne placée juste après
@@ -253,6 +266,7 @@ def lire(chemin: Path, nom_feuille: str | None = None) -> list[dict]:
             if cle in COLONNES_XLSX:
                 entetes = renommer(cle, entetes)
         colonne_code = COLONNES_CODES.get(cle)
+        espaces = cle in FEUILLES_ESPACES
         surlignage = SURLIGNAGES.get(chemin.name)
         if surlignage and surlignage[0] not in entetes:
             raise ErreurDonnees(f"{chemin.name} : pas de colonne « {surlignage[0]} » ({', '.join(entetes)})")
@@ -273,6 +287,8 @@ def lire(chemin: Path, nom_feuille: str | None = None) -> list[dict]:
                     v = ""
                 if entete == colonne_code and isinstance(v, str):
                     v = nettoyer_code(v)
+                if espaces and isinstance(v, str):
+                    v = nettoyer_texte(v)
                 enregistrement[entete] = _valeur(v)
                 # La colonne booléenne suit celle qu'elle relit.
                 if surlignage and entete == surlignage[0]:
@@ -381,26 +397,60 @@ def verifier_actes(lignes: list[dict]) -> None:
         raise ErreurDonnees(f"actes.xlsx : {len(fautifs)} sous-paragraphe(s) hors de la forme 00.00.00.00 {fautifs[:10]}")
 
 
-RE_CASE_ACCIDENT = re.compile(r"V\d{2}(\.\d)?|\(W\d{2}\)|-")
+# Une ligne de case : une catégorie V (« V43 », « V49.9 ») ou un code W hors
+# des accidents de transport (« W51 », « (W22) »), suivi au besoin d'une
+# précision entre parenthèses (« V39.3 (Occupant tout type) »).
+RE_CODE_ACCIDENT = re.compile(r"(V\d{2}(\.\d)?|W\d{2}|\(W\d{2}\))( \([^()]+\))?")
+# Appels de note : une ligne sans case dont le libellé commence par l'un
+# d'eux est une note, en bas du tableau ; une ligne du tableau y renvoie en
+# le portant dans son libellé (« Piéton† »). Même liste dans
+# themes/accidents.js.
+APPELS_NOTE = "†*"
+
+
+def case_lisible(v: object) -> bool:
+    """Case vide, « - » ou un code par ligne (RE_CODE_ACCIDENT)."""
+    if v is None or v == "-":
+        return True
+    return isinstance(v, str) and all(RE_CODE_ACCIDENT.fullmatch(ligne) for ligne in v.split("\n"))
 
 
 def verifier_accidents(lignes: list[dict]) -> None:
-    """Chaque case porte une catégorie V (« V43 », « V49.9 »), un code hors
-    des accidents de transport entre parenthèses (« (W51) ») ou « - ». Une
-    ligne sans aucune case est un intertitre, terminé par « : » (« Occupant
-    de : ») : les lignes qui le suivent, jusqu'à la fin du tableau ou à
-    l'intertitre suivant, commencent par « – », et seules elles. Le site
-    range ces lignes sous l'intertitre."""
+    """Le tableau, puis ses notes.
+
+    Une note est une ligne sans case dont le libellé commence par un appel
+    de note (APPELS_NOTE) ; les notes ferment le tableau, une par appel, et
+    chaque appel porté par une ligne du tableau a la sienne.
+
+    Dans le tableau, chaque case est vide, « - » ou porte un code par ligne
+    (case_lisible). Une ligne sans aucune case est un intertitre, terminé
+    par « : » (« Occupant de : ») : les lignes qui le suivent, jusqu'à la
+    fin du tableau ou à l'intertitre suivant, commencent par « – », et
+    seules elles. Le site range ces lignes sous l'intertitre."""
     nom = "tableau_accidents_terrestres.xlsx"
-    if not lignes:
-        raise ErreurDonnees(f"{nom} : aucune ligne")
-    dans_groupe = False  # après un intertitre
-    intertitre_vide = False  # intertitre sans ligne encore
     for ligne in lignes:
-        victime, *cases = ligne.values()
+        victime = next(iter(ligne.values()))
         if not isinstance(victime, str) or not victime.strip():
             raise ErreurDonnees(f"{nom} : ligne sans victime {list(ligne.values())}")
+
+    def est_note(ligne: dict) -> bool:
+        victime, *cases = ligne.values()
+        return victime[0] in APPELS_NOTE and all(v is None for v in cases)
+
+    fin = len(lignes)
+    while fin and est_note(lignes[fin - 1]):
+        fin -= 1
+    tableau, notes = lignes[:fin], [next(iter(l.values())) for l in lignes[fin:]]
+    if not tableau:
+        raise ErreurDonnees(f"{nom} : aucune ligne")
+
+    dans_groupe = False  # après un intertitre
+    intertitre_vide = False  # intertitre sans ligne encore
+    for ligne in tableau:
+        victime, *cases = ligne.values()
         if all(v is None for v in cases):
+            if victime[0] in APPELS_NOTE:
+                raise ErreurDonnees(f"{nom}, ligne « {victime} » : note au milieu du tableau")
             if victime.startswith("–") or not victime.rstrip().endswith(":"):
                 raise ErreurDonnees(f"{nom}, ligne « {victime} » : aucune case, mais pas un intertitre terminé par « : »")
             if intertitre_vide:
@@ -412,11 +462,16 @@ def verifier_accidents(lignes: list[dict]) -> None:
                 f"{nom}, ligne « {victime} » : seules les lignes qui suivent un intertitre commencent par « – », et toutes"
             )
         intertitre_vide = False
-        fautives = [v for v in cases if not (isinstance(v, str) and RE_CASE_ACCIDENT.fullmatch(v))]
+        fautives = [v for v in cases if not case_lisible(v)]
         if fautives:
             raise ErreurDonnees(f"{nom}, ligne « {victime} » : case(s) illisible(s) {fautives}")
     if intertitre_vide:
-        raise ErreurDonnees(f"{nom} : intertitre en dernière ligne")
+        raise ErreurDonnees(f"{nom} : intertitre en dernière ligne du tableau")
+
+    appels = {c for ligne in tableau for c in next(iter(ligne.values())) if c in APPELS_NOTE}
+    notees = [note[0] for note in notes]
+    if len(set(notees)) != len(notees) or set(notees) != appels:
+        raise ErreurDonnees(f"{nom} : appels de note {sorted(appels)} dans le tableau, notes {notees} en dessous")
 
 
 # Contrôles propres à un jeu, après lecture et avant écriture du JSON, par

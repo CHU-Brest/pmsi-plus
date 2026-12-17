@@ -1,5 +1,6 @@
 {
   "entrees": [
+    { "date": "2026-12-17", "theme": "accidents-transport", "texte": "Nouveau tableau du DIM : colonnes « Animal monté », « hors circulation » et « sans précision » (code à quatre caractères), occupant d'un train, d'un tramway, d'un véhicule spécial ou non précisé (V81-V89), notes sur le quatrième caractère (V01-V06, V30-V38)." },
     { "date": "2026-12-16", "champ": "mco", "theme": "complications", "texte": "T80.1 et T81.7 autorisés en DP ; T81.3, T85.5, T86.0 et T86.8 signalés comme codes pères interdits en saisie ; rejet de greffe de moelle osseuse en T86.0 (au lieu de T86.6) ; ligne T87 retirée." },
     { "date": "2026-12-14", "theme": "codes-o-p", "texte": "O48 : P08.2 n'est plus coché « D'emblée » ; il ne se code qu'à partir de 42 SA." },
     { "date": "2026-12-14", "theme": "accidents-transport", "texte": "Nouveau thème : accidents de transport terrestre, catégorie CIM-10 selon la victime et le type d'accident." },
