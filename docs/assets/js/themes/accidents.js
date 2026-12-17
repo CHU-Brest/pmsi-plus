@@ -11,41 +11,81 @@ const CONTREPARTIE = "En collision avec ou impliquée dans";
 const VICTIME = "Victime et moyen de transport";
 const CODE = "Code CIM-10";
 const TIRET = /^–\s*/;
+// Appels de note, comme APPELS_NOTE dans build_data.py.
+const APPEL = /^[†*]/;
+const APPELS = /\s*[†*]\s*/g;
 
-/** Ligne sans aucune case : un intertitre (« Occupant de : »). */
-function estIntertitre(ligne, contreparties) {
+/** Ligne sans aucune case : un intertitre (« Occupant de : ») ou une note. */
+function estVide(ligne, contreparties) {
   return contreparties.every((c) => ligne[c] == null);
 }
 
-/** Une ligne par case du tableau : victime, contrepartie, code. Un
+/** Les lignes du tableau, puis ses notes : une note est une ligne sans case
+ *  dont le libellé commence par un appel (« †Les subdivisions… ») ; les
+ *  notes ferment le tableau (build_data.py le vérifie). */
+function decouper(lignes) {
+  const [colonneVictime, ...contreparties] = Object.keys(lignes[0]);
+  const estNote = (l) => APPEL.test(l[colonneVictime]) && estVide(l, contreparties);
+  return {
+    colonneVictime,
+    contreparties,
+    tableau: lignes.filter((l) => !estNote(l)),
+    notes: lignes.filter(estNote).map((l) => l[colonneVictime]),
+  };
+}
+
+/** Libellé sans ses appels de note : « Occupant *de : » → « Occupant de : ». */
+function sansAppel(libelle) {
+  return libelle.replace(APPELS, " ").trim();
+}
+
+/** Une ligne par case remplie du tableau : victime, contrepartie, code. Un
  *  intertitre préfixe les lignes de son groupe, qui commencent toutes par
  *  un tiret (build_data.py le vérifie) : « – automobile » → « Occupant de :
  *  automobile ». */
 export function combinaisons(lignes) {
-  const [colonneVictime, ...contreparties] = Object.keys(lignes[0]);
+  const { colonneVictime, contreparties, tableau } = decouper(lignes);
   const resultat = [];
   let intertitre = null;
-  for (const ligne of lignes) {
-    const libelle = ligne[colonneVictime];
-    if (estIntertitre(ligne, contreparties)) {
+  for (const ligne of tableau) {
+    const libelle = sansAppel(ligne[colonneVictime]);
+    if (estVide(ligne, contreparties)) {
       intertitre = libelle;
       continue;
     }
     const victime = intertitre ? `${intertitre} ${libelle.replace(TIRET, "")}` : libelle;
     for (const c of contreparties) {
+      if (ligne[c] == null) continue;
       resultat.push({ [VICTIME]: victime, [CONTREPARTIE]: c, [CODE]: ligne[c] });
     }
   }
   return resultat;
 }
 
+/** Note en bas du tableau : son titre, puis une subdivision par ligne en
+ *  « . » ; une autre ligne continue la précédente. */
+function note(texte) {
+  const [titre, ...suite] = texte.split("\n");
+  const subdivisions = [];
+  for (const ligne of suite) {
+    if (ligne.startsWith(".") || !subdivisions.length) subdivisions.push(ligne);
+    else subdivisions[subdivisions.length - 1] += ` ${ligne}`;
+  }
+  return el(
+    "div",
+    { class: "note-matrice" },
+    el("p", {}, titre),
+    subdivisions.length ? el("ul", {}, ...subdivisions.map((s) => el("li", {}, s))) : null
+  );
+}
+
 /** Le tableau tel que le DIM l'a dressé : un groupe de lignes par
- *  intertitre. */
+ *  intertitre, ses notes en dessous. */
 function matrice(lignes) {
-  const [colonneVictime, ...contreparties] = Object.keys(lignes[0]);
+  const { colonneVictime, contreparties, tableau, notes } = decouper(lignes);
   const groupes = [[]];
-  for (const ligne of lignes) {
-    if (estIntertitre(ligne, contreparties)) groupes.push([]);
+  for (const ligne of tableau) {
+    if (estVide(ligne, contreparties)) groupes.push([]);
     groupes.at(-1).push(ligne);
   }
   const corps = groupes
@@ -55,7 +95,7 @@ function matrice(lignes) {
         "tbody",
         {},
         ...g.map((ligne) =>
-          estIntertitre(ligne, contreparties)
+          estVide(ligne, contreparties)
             ? el(
                 "tr",
                 {},
@@ -71,7 +111,7 @@ function matrice(lignes) {
         )
       )
     );
-  return el(
+  const zone = el(
     "div",
     // Focalisable : le clavier fait défiler les colonnes masquées.
     { class: "zone-tableau", tabindex: "0", role: "region", "aria-label": "Tableau des accidents de transport terrestre" },
@@ -92,6 +132,7 @@ function matrice(lignes) {
       ...corps
     )
   );
+  return el("div", {}, zone, ...notes.map(note));
 }
 
 export async function rendre(conteneur) {
@@ -112,17 +153,17 @@ export async function rendre(conteneur) {
     el(
       "p",
       {},
-      "Catégorie CIM-10 d'un accident de transport terrestre, selon la victime (en ligne) et le type d'accident (en colonne) : collision avec…, accident sans collision, autre et sans précision. Le tableau s'arrête à V80 : l'occupant d'un train, d'un tramway ou d'un véhicule spécial (V81-V86) et les accidents où le mode de transport de la victime ou le type de véhicule n'est pas connu (V87-V89) n'y figurent pas."
+      "Catégorie CIM-10 d'un accident de transport terrestre, selon la victime (en ligne) et le type d'accident (en colonne) : collision avec…, accident sans collision, hors circulation, sans précision. Le tableau va de V01 à V89, sauf V87 et V88 : accident de type précisé dont le mode de transport de la victime n'est pas connu."
     ),
     el(
       "p",
       {},
-      "Une catégorie V à trois caractères se complète d'un quatrième, à lire sous la catégorie dans la CIM-10 : selon la catégorie, accident de la circulation ou non, rôle de la victime (conducteur, passager…). Pour les catégories en 9 (V09, V19… V79), il distingue aussi la collision avec un véhicule à moteur autre ou sans précision (colonne « Autre véhicule à moteur ») de l'accident autre ou sans précision (dernière colonne), qui portent la même catégorie."
+      "Une catégorie V à trois caractères se complète d'un quatrième, à lire sous la catégorie dans la CIM-10 ou dans les notes sous le tableau : selon la catégorie, accident de la circulation ou non, rôle de la victime (conducteur, passager…)."
     ),
     el(
       "p",
       {},
-      "Entre parenthèses : un code hors des accidents de transport, dont le quatrième caractère est le lieu de l'événement. « - » : pas de catégorie dans le tableau."
+      "Code W : hors des accidents de transport, son quatrième caractère est le lieu de l'événement. « - » ou case vide : pas de catégorie dans le tableau."
     ),
     el("hr", { class: "separateur" }),
     matrice(jeu.lignes)

@@ -136,12 +136,49 @@ def ligne_accident(victime, *cases):
 class VerifierAccidents(unittest.TestCase):
     def test_codes_et_intertitres(self):
         build_data.verifier_accidents([
-            ligne_accident("Piéton", "(W51)", "V01", "-"),
+            ligne_accident("Piéton", "W51 (sans chute)\nW03 (avec chute)", "V01", "-"),
             ligne_accident("Occupant de :", None, None, None),
-            ligne_accident("– automobile", "V40", "V49.9", "V48"),
+            ligne_accident("– automobile", "V40", "V49.9", "V49.3 (Occupant tout type)"),
             ligne_accident("Conducteur de :", None, None, None),
-            ligne_accident("– autobus", "V70", "V79", "V78"),
+            ligne_accident("– autobus", "(W22)", None, "V78"),
         ])
+
+    def test_notes(self):
+        build_data.verifier_accidents([
+            ligne_accident("Piéton†", "V01", "V02"),
+            ligne_accident("Occupant *de :", None, None),
+            ligne_accident("– automobile", "V40", "V41"),
+            ligne_accident("†Subdivisions de V01-V06 :\n.0 Hors circulation", None, None),
+            ligne_accident("*Subdivisions de V30-V38 :\n.0 Conducteur", None, None),
+        ])
+
+    def test_appel_sans_note(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, r"appels de note \['\*', '†'\]"):
+            build_data.verifier_accidents([
+                ligne_accident("Piéton†", "V01", "V02"),
+                ligne_accident("Occupant *de :", None, None),
+                ligne_accident("– automobile", "V40", "V41"),
+                ligne_accident("†Subdivisions de V01-V06 :", None, None),
+            ])
+
+    def test_note_sans_appel(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, r"notes \['†'\]"):
+            build_data.verifier_accidents([
+                ligne_accident("Piéton", "V01", "V02"),
+                ligne_accident("†Subdivisions de V01-V06 :", None, None),
+            ])
+
+    def test_note_au_milieu_du_tableau(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, "« †Subdivisions de V01-V06 : »"):
+            build_data.verifier_accidents([
+                ligne_accident("Piéton†", "V01", "V02"),
+                ligne_accident("†Subdivisions de V01-V06 :", None, None),
+                ligne_accident("Cycliste", "V11", "V12"),
+            ])
+
+    def test_precision_sans_parentheses(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, r"'V39.3 Occupant tout type'"):
+            build_data.verifier_accidents([ligne_accident("Cycliste", "V10", "V39.3 Occupant tout type")])
 
     def test_ligne_sans_code_ni_deux_points(self):
         with self.assertRaisesRegex(build_data.ErreurDonnees, "« Quadricycle »"):
@@ -156,9 +193,9 @@ class VerifierAccidents(unittest.TestCase):
         with self.assertRaisesRegex(build_data.ErreurDonnees, r"« Cycliste ».*'V1 3'"):
             build_data.verifier_accidents([ligne_accident("Cycliste", "V10", "V1 3", "V19")])
 
-    def test_case_vide_hors_intertitre(self):
-        with self.assertRaisesRegex(build_data.ErreurDonnees, r"None"):
-            build_data.verifier_accidents([ligne_accident("Motocycliste", "V20", None, "V29")])
+    def test_ligne_vide_entre_deux_codes(self):
+        with self.assertRaisesRegex(build_data.ErreurDonnees, r"'W51\\n\\nW03'"):
+            build_data.verifier_accidents([ligne_accident("Piéton", "W51\n\nW03", "V01")])
 
     def test_ligne_sans_victime(self):
         with self.assertRaises(build_data.ErreurDonnees):
@@ -190,7 +227,8 @@ class VerifierAccidents(unittest.TestCase):
             build_data.verifier_accidents([
                 ligne_accident("Occupant de :", None, None),
                 ligne_accident("– automobile", "V40", "V41"),
-                ligne_accident("Conducteur de :", None, None),
+                ligne_accident("Conducteur *de :", None, None),
+                ligne_accident("*Note", None, None),
             ])
 
     def test_ligne_sans_tiret_apres_l_intertitre(self):

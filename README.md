@@ -13,7 +13,7 @@ individuelle — sont repris ici :
 | commun | CIM-10 | Intox CIM-10 | médicaments → codes CIM-10 d'intoxication ; effets nocifs par substance |
 | commun | CIM-10 | Germes CIM-10 | germes → code CIM-10, avec et sans sepsis |
 | commun | CIM-10 | Codes O → P (mère → nouveau-né) | codes O de la mère → codes P du nouveau-né qui en découlent, avec mots-clés et commentaire ; coche « D'emblée » quand la traduction est directe, sinon interprétation du codeur |
-| commun | CIM-10 | Accidents de transport terrestre | tableau croisé du DIM : victime et moyen de transport × type d'accident (collision avec…, sans collision, autre et sans précision) → catégorie CIM-10 (V01-V80, ou entre parenthèses un code W hors des accidents de transport) ; recherche d'une combinaison |
+| commun | CIM-10 | Accidents de transport terrestre | tableau croisé du DIM : victime et moyen de transport × type d'accident (collision avec…, sans collision, hors circulation, sans précision) → catégorie CIM-10 (V01-V89 sauf V87-V88, ou un code W hors des accidents de transport), notes du DIM sur le quatrième caractère ; recherche d'une combinaison |
 | MCO | CIM-10 | Complications des actes | complications d'actes médicaux ou chirurgicaux → code CIM-10, type de code et codes à associer (T, Y, code plus précis), avec le niveau de CMA de la liste de l'ATIH ; tables des codes T et des codes Y de circonstances |
 | MCO | HDJ | Actes CCAM | actes et caractéristiques (classants annexe 8, FFM, SE1-SE8) |
 | MCO | HDJ | Médicaments de la RH et LES | mode d'emploi du VIDAL Hoptimal (aucune donnée tabulée) |
@@ -58,15 +58,19 @@ data/                        sources de vérité : xlsx tels que fournis par le 
   intox/substances.xlsx
   germes/germes.xlsx
   codes_op/codes_op.xlsx      correspondance codes O (mère) → codes P (nouveau-né), classeur du DIM tel que livré (V3) ; feuille « classement par codes O », dont le vert sur « Affection / Mots-clés » devient la colonne « D'emblée »
-  accidents/tableau_accidents_terrestres.xlsx   tableau croisé du DIM tel que livré, feuille « Feuil1 » : victime en ligne,
-                              contrepartie en colonne, en-tête en ligne 3. La ligne 2 (« En collision avec ou impliquée
-                              dans : ») n'est pas relue : le site l'écrit lui-même (themes/accidents.js), à reporter à la main
-                              si elle change. Arrêtent la conversion : un intitulé de l'en-tête changé (COLONNES_XLSX ; le
-                              dernier, sur deux lignes, est publié « …autre et sans précision (AVP sans précision) ») ; une case
-                              hors de la forme « V43 », « V49.9 », « (W51) » ou « - » ; une ligne sans case qui n'est pas un
-                              intertitre terminé par « : » (« Occupant de : ») suivi de lignes en « – » ; une ligne en « – »
-                              hors du groupe d'un intertitre, ou sans « – » dans ce groupe, qui court jusqu'à l'intertitre
-                              suivant ou la fin du tableau
+  accidents/tableau_accidents_terrestres.xlsx   tableau croisé du DIM tel que livré, feuille « tableau accidents terrestres » :
+                              victime en ligne, contrepartie en colonne, en-tête en ligne 3, notes en bas. La ligne 2 (« En
+                              collision avec ou impliquée dans : ») n'est pas relue : le site l'écrit lui-même
+                              (themes/accidents.js), à reporter à la main si elle change. Les espaces superflus de chaque
+                              texte sont retirés, ligne par ligne. Arrêtent la conversion : un intitulé de l'en-tête changé
+                              (COLONNES_XLSX ; le dernier, sur deux lignes, est publié « …sans précision (AVP sans
+                              précision) ») ; une case ni vide, ni « - », ni un code par ligne de la forme « V43 », « V49.9 »,
+                              « W51 » ou « (W22) », suivi au besoin d'une précision entre parenthèses (« V39.3 (Occupant tout
+                              type) ») ; une ligne sans case qui n'est ni un intertitre terminé par « : » (« Occupant de : »)
+                              suivi de lignes en « – », ni une note en bas du tableau ; une ligne en « – » hors du groupe d'un
+                              intertitre, ou sans « – » dans ce groupe, qui court jusqu'à l'intertitre suivant ou la fin du
+                              tableau ; un appel de note (« † », « * ») dans un libellé sans note qui commence par lui en bas
+                              du tableau, ou l'inverse
   complications/liste_code_complications.xlsx   complications des actes, codes T et codes Y de circonstances : trois feuilles, chacune lue
                               dans son propre JSON ; la colonne CMA du classeur est remplacée sur le site par le niveau de la liste de l'ATIH.
                               Classeur du service tel qu'il est travaillé, jamais retouché : build_data.py nomme ses colonnes
